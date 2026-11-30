@@ -1,0 +1,39 @@
+{
+  "name": "Go Exchange Rate Cache",
+  "image": "mcr.microsoft.com/devcontainers/go:1.26-bookworm",
+  "remoteUser": "vscode",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "containerEnv": {
+    "CGO_ENABLED": "1",
+    "GOTOOLCHAIN": "local"
+  },
+  "remoteEnv": {
+    "PATH": "/home/vscode/.local/share/cache-interview/bin:${containerEnv:PATH}"
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Exchange Rate API",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go"],
+      "settings": {
+        "go.useLanguageServer": true,
+        "go.testFlags": ["-race", "-count=1"],
+        "go.testTimeout": "30s",
+        "[go]": {
+          "editor.defaultFormatter": "golang.go",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "waitFor": "postCreateCommand",
+  "postAttachCommand": "code --reuse-window README.md"
+}

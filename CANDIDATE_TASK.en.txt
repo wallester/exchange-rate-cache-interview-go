@@ -1,0 +1,63 @@
+EXCHANGE RATE CACHE — 60-MINUTE EXERCISE
+
+THE PROBLEM
+
+Our service displays exchange rates to users. Currently, every request calls an external exchange rate provider. Responses can be slow, and each call costs money.
+
+Reduce the number of provider calls by reusing recently fetched rates and sharing work between concurrent requests. The rates are used for display to users. Calculating or executing money transfers is outside the scope of this service.
+
+WHAT TO IMPLEMENT
+
+Implement the service method below.
+
+  GetRate(ctx context.Context, pair Pair) (float64, error)
+
+  Pair{From: "EUR", To: "USD"}
+
+The method returns the exchange rate from From to To, expressed as units of To per unit of From. For example, EUR/USD = 1.10 means that 1 EUR corresponds to 1.10 USD.
+
+The starter project provides types and interfaces, a provider with sample data, a clock, a TTL parameter, a working HTTP layer, and tests. Implement the service, in-memory rate storage, and the required synchronization. Start with GetRate, the Service fields, and NewService initialization in service.go. Read the two existing functions in helpers.go and fix them if necessary. Preserve their signatures. Choose the internal organization of your solution.
+
+EXPECTED BEHAVIOR
+
+1. If a fresh rate exists for the pair, return it without calling the provider.
+2. If the rate is missing or expired, fetch a new rate from the provider, cache it, and return it.
+3. TTL starts after a successful provider response. An entry is already expired at the exact expiration time.
+4. Currency pairs are independent and directional. EUR/USD, EUR/GBP, and USD/EUR are separate entries. Fetch the reverse rate separately from the provider.
+5. For identical currencies, return 1 without calling the provider.
+6. If the provider fails, return the error. Do not cache errors. Allow the next request to retry. Do not return an expired rate as a fallback when the provider fails.
+7. The service must support concurrent calls safely. Concurrent requests for the same pair, with no fresh cached rate, share one provider call and receive its result or error.
+8. A slow request for one pair must allow other pairs to proceed independently. After an error, all waiting requests finish, and the pair remains available for retry.
+
+EXAMPLES
+
+TTL = 60 seconds.
+
+Caching and expiration
+- First EUR/USD request. The provider returns 1.10 at 12:00:02. The rate is valid until 12:01:02.
+- Request at 12:00:30. Return 1.10 from the cache without calling the provider.
+- Request at exactly 12:01:02. Fetch the rate again. If the provider returns 1.12, cache and return 1.12.
+
+Concurrent requests
+- EUR/USD is missing from the cache. Ten EUR/USD requests arrive concurrently.
+- Call the provider once. All ten requests receive the result of that call.
+- While EUR/USD is waiting for a response, EUR/GBP can proceed independently.
+
+Error handling
+- The provider call fails. Every request waiting for that call receives the error.
+- The next request calls the provider again. If it succeeds, cache the returned rate.
+
+ASSUMPTIONS
+
+- The service runs in one process and keeps its cache in memory.
+- Input currency codes are already valid and uppercase, for example EUR and USD. TTL is positive.
+- The provider returns a finite, positive rate or an error and always completes its call. Use float64 for the rate.
+- Client contexts are never canceled in the required scenarios. Independent cancellation of waiting clients and a timeout for the shared call are outside the implementation scope of this interview.
+- The Go standard library is sufficient. Implement request coalescing yourself without a ready-made library.
+- Background cleanup, Redis, and coordination between multiple service instances are outside the required scope.
+
+VERIFYING YOUR SOLUTION
+
+Demonstrate cache behavior, the TTL boundary, error handling, and concurrent requests. Use the project tests and add your own if needed. Run make test to execute all 14 tests with the race detector.
+
+Be ready to explain your state and synchronization design, its limitations, and what you would change as load grows.

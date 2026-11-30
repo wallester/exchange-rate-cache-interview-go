@@ -1,0 +1,5 @@
+/exchange-rate-cache
+*.test
+coverage.out
+.DS_Store
+*.log
