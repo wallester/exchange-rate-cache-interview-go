@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Проверить окружение",
+      "label": "Check the environment",
       "type": "process",
       "command": "make",
       "args": [
@@ -15,7 +15,7 @@
       "problemMatcher": "$go"
     },
     {
-      "label": "Все тесты",
+      "label": "Run all tests",
       "type": "process",
       "command": "make",
       "args": [
@@ -28,7 +28,7 @@
       "problemMatcher": "$go"
     },
     {
-      "label": "Кеш и TTL",
+      "label": "Test caching and TTL",
       "type": "process",
       "command": "make",
       "args": [
@@ -38,7 +38,7 @@
       "problemMatcher": "$go"
     },
     {
-      "label": "Конкурентные запросы",
+      "label": "Test concurrent requests",
       "type": "process",
       "command": "make",
       "args": [
@@ -48,7 +48,7 @@
       "problemMatcher": "$go"
     },
     {
-      "label": "Запустить API",
+      "label": "Start the API",
       "type": "process",
       "command": "make",
       "args": [
