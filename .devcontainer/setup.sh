@@ -32,5 +32,5 @@ gopls version
 dlv version
 make check
 
-printf '\nСреда готова. Откройте CANDIDATE_TASK.txt.\n'
-printf 'Все тесты: make test. На стартовой заготовке ошибки тестов ожидаемы.\n'
+printf '\nThe environment is ready. Open README.md to read the exercise.\n'
+printf 'Run make test for all tests. Some tests are expected to fail on the starter.\n'
